@@ -162,14 +162,14 @@ class LoadFlorence2Model:
                 with patch("transformers.dynamic_module_utils.get_imports", fixed_get_imports):
                     # 先加载处理器，再加载模型
                     self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True)
-                    self.model = AutoModelForCausalLM.from_pretrained(model_path, trust_remote_code=True)
+                    self.model = AutoModelForCausalLM.from_pretrained(model_path, attn_implementation="eager", trust_remote_code=True)
                     self.version = version
             except Exception as e:
                 print(f"Error loading model with processor: {str(e)}")
                 print("Loading model without processor...")
                 try:
                     # 使用 tokenizer 作为备用处理器
-                    self.model = AutoModelForCausalLM.from_pretrained(model_path, trust_remote_code=True)
+                    self.model = AutoModelForCausalLM.from_pretrained(model_path, attn_implementation="eager", trust_remote_code=True)
                     tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
                     self.processor = tokenizer
                     self.version = version
