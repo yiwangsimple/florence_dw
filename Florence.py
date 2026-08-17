@@ -13,7 +13,6 @@ import numpy as np
 import torch
 from transformers import AutoProcessor, AutoModelForCausalLM
 from transformers.dynamic_module_utils import get_imports
-from transformers import AutoTokenizer
 
 # Comfy Utils
 import folder_paths
@@ -168,11 +167,10 @@ class LoadFlorence2Model:
                 print(f"Error loading model with processor: {str(e)}")
                 print("Loading model without processor...")
                 try:
-                    # 使用 tokenizer 作为备用处理器
-                    self.model = AutoModelForCausalLM.from_pretrained(model_path, trust_remote_code=True)
-                    tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
-                    self.processor = tokenizer
-                    self.version = version
+                    with patch("transformers.dynamic_module_utils.get_imports", fixed_get_imports):
+                        self.model = AutoModelForCausalLM.from_pretrained(model_path, trust_remote_code=True)
+                        self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True)
+                        self.version = version
                 except Exception as e:
                     print(f"Error loading model: {str(e)}")
                     raise
